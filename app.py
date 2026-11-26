@@ -1,4 +1,4 @@
-"""Yerel video dÃ¶kÃ¼m uygulamasÄ±. Python 3.11+."""
+"""Yerel video döküm uygulaması. Python 3.11+."""
 import html
 import json
 import os
@@ -25,7 +25,7 @@ def timing(seconds):
 
 def outputs(rows):
     if not rows:
-        raise ValueError("KonuÅŸma bulunamadÄ±.")
+        raise ValueError("Konuşma bulunamadı.")
     return {"txt": "\n".join(t for _, _, t in rows), "srt": "\n\n".join(
         f"{i}\n{timing(a)} --> {timing(b)}\n{t}" for i, (a,b,t) in enumerate(rows, 1))}
 
@@ -49,7 +49,7 @@ def youtube_url(value):
     else:
         key = ""
     if url.scheme not in {"https","http"} or not re.fullmatch(r"[\w-]{11}",key,re.ASCII):
-        raise ValueError("Tek bir YouTube videosunun baÄŸlantÄ±sÄ±nÄ± gir.")
+        raise ValueError("Tek bir YouTube videosunun bağlantısını gir.")
     return "https://www.youtube.com/watch?v=" + key
 
 def download(args,folder):
@@ -61,27 +61,27 @@ def from_video(path):
     try:
         from faster_whisper import WhisperModel
     except ImportError:
-        raise ValueError("Ses modeli kurulu deÄŸil. Uygulama klasÃ¶rÃ¼nde Kur.cmd Ã§alÄ±ÅŸtÄ±r.")
+        raise ValueError("Ses modeli kurulu değil. Uygulama klasöründe Kur.cmd çalıştır.")
     if MODEL is None:
         MODEL = WhisperModel("small",device="cpu",compute_type="int8")
     segments,_ = MODEL.transcribe(str(path),language="tr",task="transcribe",beam_size=5)
     result = outputs([(s.start,s.end,s.text.strip()) for s in segments if s.text.strip()])
-    return dict(result,source="Ses dÃ¶kÃ¼mÃ¼ Â· Whisper small")
+    return dict(result,source="Ses dökümü · Whisper small")
 
 def from_url(value,folder):
     from importlib.util import find_spec
     url = youtube_url(value)
     if not find_spec("yt_dlp"):
-        raise ValueError("YouTube bileÅŸeni kurulu deÄŸil. Kur.cmd Ã§alÄ±ÅŸtÄ±r veya YouTube konuÅŸma metnini Metin sekmesine yapÄ±ÅŸtÄ±r.")
+        raise ValueError("YouTube bileşeni kurulu değil. Kur.cmd çalıştır veya YouTube konuşma metnini Metin sekmesine yapıştır.")
     download(["--skip-download","--write-subs","--write-auto-subs","--sub-langs","tr,tr-orig","--sub-format","json3","-o","video.%(ext)s",url],folder)
     for p in sorted(folder.glob("*.json3")):
         rows = captions(p)
         if rows:
-            return dict(outputs(rows),source="YouTube Â· TÃ¼rkÃ§e altyazÄ±")
+            return dict(outputs(rows),source="YouTube · Türkçe altyazı")
     dl = download(["--max-filesize","1G","-f","bestaudio/best","-o","media.%(ext)s",url],folder)
     files = [p for p in folder.glob("media.*") if p.suffix not in {".part",".ytdl"}]
     if dl.returncode or not files:
-        raise ValueError("YouTube sesi alÄ±namadÄ±. Yerel video dosyasÄ±nÄ± seÃ§ebilir veya YouTube konuÅŸma metnini yapÄ±ÅŸtÄ±rabilirsin.")
+        raise ValueError("YouTube sesi alınamadı. Yerel video dosyasını seçebilir veya YouTube konuşma metnini yapıştırabilirsin.")
     return from_video(files[0])
 
 class Handler(BaseHTTPRequestHandler):
@@ -114,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length","0"))
             if not 0 < length <= (8192 if self.path == "/url" else MAX_BYTES):
-                raise ValueError("GeÃ§ersiz boyut. Video sÄ±nÄ±rÄ± 1 GB.")
+                raise ValueError("Geçersiz boyut. Video sınırı 1 GB.")
             with tempfile.TemporaryDirectory() as tmp:
                 folder = Path(tmp)
                 if self.path == "/url":
@@ -125,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
                         while length:
                             block = self.rfile.read(min(length,1024**2))
                             if not block:
-                                raise ValueError("Dosya aktarÄ±mÄ± kesildi.")
+                                raise ValueError("Dosya aktarımı kesildi.")
                             out.write(block)
                             length -= len(block)
                     result = from_video(path)
