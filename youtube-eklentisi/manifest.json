@@ -1,9 +1,9 @@
 RawParsed
 {
 "manifest_version": 3,
-"name": "Video DÃ¶kÃ¼m â€“ YouTube TXT",
+"name": "Video Döküm – YouTube TXT",
 "version": "1.0.0",
-"description": "AÃ§Ä±k YouTube konuÅŸma panelini dÃ¼z metin olarak indirir.",
+"description": "Açık YouTube konuşma panelini düz metin olarak indirir.",
 "permissions": [
 "activeTab",
 "scripting"
